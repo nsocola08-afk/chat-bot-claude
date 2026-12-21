@@ -351,6 +351,59 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
+# ---------------- ANIMACIÓN DE INICIO ----------------
+# Al abrir la página: el logo aparece en el centro "armándose" (de izquierda a derecha)
+# y luego se desvanece mientras aparece el chat. Todo dura 1 segundo.
+# Solo se muestra la primera vez (no en cada mensaje).
+@st.cache_data
+def _logo_splash_b64():
+    import base64
+    from PIL import Image
+    img = Image.open(LOGO)
+    img.thumbnail((700, 700))
+    buf = io.BytesIO()
+    img.save(buf, format="PNG", optimize=True)
+    return base64.b64encode(buf.getvalue()).decode()
+
+
+_splash = st.empty()
+if tiene_logo and not st.session_state.get("splash_mostrado"):
+    st.session_state.splash_mostrado = True
+    _splash.markdown(
+        f"""
+        <style>
+        .pacioli-splash {{
+            position: fixed;
+            inset: 0;
+            z-index: 999999;
+            background: #FFFFFF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            animation: pacioliSplashOut 0.4s ease-out 0.6s forwards;   /* el logo se va y el chat aparece suavemente */
+        }}
+        .pacioli-splash img {{
+            width: min(340px, 60vw);         /* tamaño mediano del logo */
+            height: auto;
+            animation: pacioliLogoIn 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+        }}
+        @keyframes pacioliLogoIn {{
+            0%   {{ opacity: 0; transform: scale(0.88); clip-path: inset(0 100% 0 0); }}
+            60%  {{ opacity: 1; }}
+            100% {{ opacity: 1; transform: scale(1);    clip-path: inset(0 0 0 0); }}
+        }}
+        @keyframes pacioliSplashOut {{
+            to {{ opacity: 0; visibility: hidden; }}
+        }}
+        </style>
+        <div class="pacioli-splash">
+            <img src="data:image/png;base64,{_logo_splash_b64()}" alt="IA Pacioli">
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
 # Script mínimo: marca el chat como "en scroll" mientras se desplaza y lo quita a los 0.9 s.
 # Se inyecta en la página principal (no en el iframe) para que siga activo tras cada recarga.
 import streamlit.components.v1 as components
