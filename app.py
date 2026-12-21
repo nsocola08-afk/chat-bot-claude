@@ -133,60 +133,65 @@ st.markdown(
         z-index: 1000;
         width: fit-content !important;
     }
-    /* Botón cuadrado: ícono arriba y texto abajo, ambos centrados
-       (cambia 5.6rem para hacerlo más grande o más pequeño) */
+    /* Botón cuadro "ESPACIO DE TRABAJO": tarjeta blanca con carpeta roja arriba,
+       título en negrita y una "píldora" gris debajo (cambia 9.2rem / 8.4rem para el tamaño) */
     .st-key-tareas_btn button {
-        width: 5.6rem !important;
-        height: 5.6rem !important;
-        min-height: 5.6rem !important;
-        padding: 0.4rem !important;
-        border-radius: 0.25rem !important;   /* esquinas casi cuadradas (0 = totalmente cuadrado) */
+        width: 9.2rem !important;
+        height: 8.4rem !important;
+        min-height: 8.4rem !important;
+        padding: 0.6rem 0.5rem !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 0.5rem !important;
+        background: #FFFFFF !important;
+        border: 1px solid #E5E7EB !important;
+        border-radius: 0.8rem !important;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08) !important;
+    }
+    .st-key-tareas_btn button:hover {
+        border-color: #D7303B !important;
+        box-shadow: 0 3px 12px rgba(0, 0, 0, 0.14) !important;
+    }
+    /* Ícono: carpeta roja con documento */
+    .st-key-tareas_btn button::before {
+        content: "";
+        width: 3.1rem;
+        height: 2.7rem;
+        background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 56'><path d='M4 10a4 4 0 0 1 4-4h14l5 5h29a4 4 0 0 1 4 4v33a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z' fill='%23B3202B'/><rect x='16' y='2' width='26' height='38' rx='2.5' fill='%23fff' stroke='%232B4A7C' stroke-width='2.4'/><path d='M22 11h14M22 17h14M22 23h14' stroke='%232B4A7C' stroke-width='2.4' stroke-linecap='round'/><path d='M4 28a4 4 0 0 1 4-4h48a4 4 0 0 1 4 4v21a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z' fill='%23D7303B'/></svg>") center / contain no-repeat;
+    }
+    /* Píldora gris inferior */
+    .st-key-tareas_btn button::after {
+        content: "Mis Documentos";
+        background: #F0F2F6;
+        color: #6B7280;
+        font-size: 0.6rem;
+        line-height: 1;
+        white-space: nowrap;
+        padding: 0.35rem 0.7rem;
+        border-radius: 999px;
     }
     .st-key-tareas_btn button > div {
-        flex-direction: column !important;
-        align-items: center !important;
-        justify-content: center !important;
-        width: 100% !important;
-        height: 100% !important;
-        margin: 0 !important;                /* Streamlit le pone un margen negativo que descentra el contenido */
-        gap: 0 !important;
-    }
-    .st-key-tareas_btn button [data-has-shortcut] {
-        display: flex !important;
-        flex-direction: column !important;
-        align-items: center !important;
-        justify-content: center !important;
-        gap: 0.65rem !important;             /* espacio entre el ícono y el texto */
         width: 100% !important;
         margin: 0 !important;
-        padding: 0 !important;
-    }
-    /* Caja del ícono: alta y centrada, para que no se monte sobre el texto */
-    .st-key-tareas_btn button [data-has-shortcut] > span:first-child {
-        display: flex !important;
-        align-items: center !important;
         justify-content: center !important;
-        width: 100% !important;
-        height: 1.8rem !important;
-        margin: 0 !important;
-    }
-    .st-key-tareas_btn button [data-testid="stIconEmoji"] {
-        font-size: 1.7rem !important;
-        line-height: 1 !important;
-        margin: 0 !important;
     }
     /* Oculta la flechita del botón */
-    .st-key-tareas_btn button > div > div[aria-hidden="true"] {
+    .st-key-tareas_btn button > div > div[aria-hidden="true"],
+    .st-key-tareas_btn button svg {
         display: none !important;
     }
     .st-key-tareas_btn button [data-testid="stMarkdownContainer"],
     .st-key-tareas_btn button p {
         width: 100% !important;
         margin: 0 !important;
-        font-size: 0.65rem !important;
-        line-height: 1.15 !important;
+        font-size: 0.72rem !important;
+        font-weight: 800 !important;
+        color: #1F2A44 !important;
+        line-height: 1.1 !important;
         text-align: center !important;
-        white-space: normal !important;
+        white-space: nowrap !important;
     }
     /* En pantallas pequeñas vuelve a su lugar normal para no tapar el logo */
     @media (max-width: 700px) {
@@ -197,6 +202,26 @@ st.markdown(
        se indica en el mensaje del cuadro y lo valida el código) */
     [data-testid="stFileUploaderDropzoneInstructions"] {
         display: none !important;
+    }
+
+    /* Ícono del bot en las respuestas: el mismo de siempre, pero en rojo */
+    [data-testid="stChatMessageAvatarAssistant"] {
+        background-color: #D7303B !important;
+    }
+    [data-testid="stChatMessageAvatarAssistant"] svg,
+    [data-testid="stChatMessageAvatarAssistant"] span {
+        color: #FFFFFF !important;
+        fill: #FFFFFF !important;
+    }
+
+    /* Ícono del usuario (cuando tú escribes): azul oscuro */
+    [data-testid="stChatMessageAvatarUser"] {
+        background-color: #1F2A44 !important;
+    }
+    [data-testid="stChatMessageAvatarUser"] svg,
+    [data-testid="stChatMessageAvatarUser"] span {
+        color: #FFFFFF !important;
+        fill: #FFFFFF !important;
     }
 
     /* Sube la barra de escribir (cambia 3rem para subirla más o menos) */
@@ -402,10 +427,7 @@ def vista_previa(archivos):
 
 # Botón "ESPACIO DE TRABAJO": cuadro flotante que permanece cerrado hasta hacer clic
 with st.container(key="tareas_btn"):
-    try:
-        _panel = st.popover("ESPACIO DE TRABAJO", icon="📁")
-    except TypeError:  # versiones antiguas de Streamlit sin el parámetro icon
-        _panel = st.popover("📁 ESPACIO DE TRABAJO")
+    _panel = st.popover("ESPACIO DE TRABAJO")
     with _panel:
         st.caption(
             "Usa este espacio para añadir información (documentos, balances, facturas "
