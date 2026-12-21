@@ -253,11 +253,11 @@ st.markdown(
         font-size: 1.05rem;
         font-weight: 600;
         letter-spacing: 0.04em;
-        margin: 0.2rem 0 0.4rem 0;
+        margin: -0.9rem 0 0.55rem 0;
     }
     .linea-pacioli {
         height: 3px;
-        margin: 0 0 1.2rem 0;
+        margin: 0 0 0.6rem 0;
         background:
             linear-gradient(#D7303B, #D7303B) center / 4rem 3px no-repeat,
             linear-gradient(#E5E7EB, #E5E7EB) center / 100% 1px no-repeat;
