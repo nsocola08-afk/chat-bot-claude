@@ -224,6 +224,45 @@ st.markdown(
         fill: #FFFFFF !important;
     }
 
+    /* Botón de adjuntar: clip (en lugar del "+") */
+    [data-testid="stChatInputFileUploadButton"] button svg {
+        display: none !important;
+    }
+    [data-testid="stChatInputFileUploadButton"] button::before {
+        content: "";
+        display: block;
+        width: 1.3rem;
+        height: 1.3rem;
+        background-color: currentColor;
+        -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M21.4 11.1l-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5'/></svg>") center / contain no-repeat;
+        mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M21.4 11.1l-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5'/></svg>") center / contain no-repeat;
+    }
+    /* Mensaje del botón de adjuntar, en español */
+    [data-testid="stTooltipContent"] {
+        font-size: 0 !important;
+    }
+    [data-testid="stTooltipContent"]::after {
+        content: "Sube o arrastra archivos (PDF, PNG, JPG)";
+        font-size: 0.875rem;
+    }
+
+    /* Subtítulo centrado con línea debajo */
+    .subtitulo-pacioli {
+        text-align: center;
+        color: #000000;
+        font-size: 1.05rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        margin: 0.2rem 0 0.4rem 0;
+    }
+    .linea-pacioli {
+        height: 3px;
+        margin: 0 0 1.2rem 0;
+        background:
+            linear-gradient(#D7303B, #D7303B) center / 4rem 3px no-repeat,
+            linear-gradient(#E5E7EB, #E5E7EB) center / 100% 1px no-repeat;
+    }
+
     /* Sube la barra de escribir (cambia 3rem para subirla más o menos) */
     [data-testid="stBottom"] > div {
         padding-bottom: 3rem !important;
@@ -247,7 +286,11 @@ else:
     st.title(NOMBRE)
     st.warning(f"No encontré el archivo '{LOGO}' junto a app.py.")
 
-st.caption("IA especializada en Contabilidad - Claude Partner")
+st.markdown(
+    '<div class="subtitulo-pacioli">IA especializada en Contabilidad</div>'
+    '<div class="linea-pacioli"></div>',
+    unsafe_allow_html=True,
+)
 
 
 @st.cache_resource
