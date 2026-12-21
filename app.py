@@ -277,17 +277,27 @@ st.markdown(
         height: calc(100vh / 0.9) !important;
     }
 
-    /* Barra de desplazamiento del chat: delgada, roja y pegada al costado de la columna
-       del chat (no al borde de toda la página) */
+    /* Barra de desplazamiento del chat: muy fina, roja, pegada al costado de la columna
+       del chat. Solo aparece mientras se hace scroll y se oculta sola. */
     [data-testid="stAppScrollToBottomContainer"] {
         max-width: 50rem !important;     /* ancho de la columna del chat + su barra */
         margin-left: auto !important;
         margin-right: auto !important;
-        scrollbar-width: thin;                              /* Firefox */
-        scrollbar-color: #D7303B transparent;
+        scrollbar-width: auto !important;   /* anula el estilo propio de Streamlit para que valga el de abajo */
+        scrollbar-color: auto !important;
+    }
+    /* Firefox (Chrome/Edge/Safari usan las reglas ::-webkit-scrollbar de abajo) */
+    @supports not selector(::-webkit-scrollbar) {
+        [data-testid="stAppScrollToBottomContainer"] {
+            scrollbar-width: thin !important;
+            scrollbar-color: transparent transparent !important;
+        }
+        [data-testid="stAppScrollToBottomContainer"].pacioli-scrolling {
+            scrollbar-color: #D7303B transparent !important;
+        }
     }
     [data-testid="stAppScrollToBottomContainer"]::-webkit-scrollbar {
-        width: 6px;
+        width: 9px;
     }
     [data-testid="stAppScrollToBottomContainer"]::-webkit-scrollbar-button {
         display: none;                   /* sin flechitas arriba/abajo */
@@ -295,13 +305,22 @@ st.markdown(
     [data-testid="stAppScrollToBottomContainer"]::-webkit-scrollbar-track {
         background: transparent;
     }
+    /* Invisible por defecto; el borde transparente la hace más fina (≈3 px) */
     [data-testid="stAppScrollToBottomContainer"]::-webkit-scrollbar-thumb {
-        background: #D7303B;
+        background-color: transparent;
+        background-clip: padding-box;
+        border: 3px solid transparent;
         border-radius: 999px;
-        opacity: 0.8;
     }
-    [data-testid="stAppScrollToBottomContainer"]::-webkit-scrollbar-thumb:hover {
-        background: #B3202B;
+    [data-testid="stAppScrollToBottomContainer"].pacioli-scrolling::-webkit-scrollbar-thumb {
+        background-color: #D7303B;
+    }
+    /* Oculta el espacio del pequeño script que muestra/oculta la barra */
+    [data-testid="stElementContainer"]:has(iframe[height="0"]) {
+        position: absolute;
+        height: 0;
+        margin: 0;
+        overflow: hidden;
     }
 
     /* Sube la barra de escribir (cambia 3rem para subirla más o menos) */
@@ -317,6 +336,29 @@ st.markdown(
     </style>
     """,
     unsafe_allow_html=True,
+)
+
+# Script mínimo: marca el chat como "en scroll" mientras se desplaza y lo quita a los 0.9 s.
+# Se inyecta en la página principal (no en el iframe) para que siga activo tras cada recarga.
+import streamlit.components.v1 as components
+components.html(
+    """
+    <script>
+    (function () {
+        var w = window.parent;
+        if (w.__pacioliScroll) return;
+        w.__pacioliScroll = true;
+        var codigo = "(function(){var t;document.addEventListener('scroll',function(e){" +
+            "var el=e.target;if(!el||!el.getAttribute||el.getAttribute('data-testid')!=='stAppScrollToBottomContainer')return;" +
+            "el.classList.add('pacioli-scrolling');clearTimeout(t);" +
+            "t=setTimeout(function(){el.classList.remove('pacioli-scrolling');},900);},true);})();";
+        var s = w.document.createElement("script");
+        s.textContent = codigo;
+        w.document.head.appendChild(s);
+    })();
+    </script>
+    """,
+    height=0,
 )
 
 # Logo centrado en lugar del título
