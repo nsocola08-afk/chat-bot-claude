@@ -263,6 +263,20 @@ st.markdown(
             linear-gradient(#E5E7EB, #E5E7EB) center / 100% 1px no-repeat;
     }
 
+    /* Aleja la página (equivale a ponerla al 90 % en el navegador).
+       Cambia 0.9 para más o menos zoom (0.8 = 80 %, 1 = normal) */
+    html {
+        zoom: 0.9;
+    }
+    /* Compensa el zoom para que la barra de escribir siga pegada abajo
+       (si cambias 0.9 arriba, cámbialo también aquí) */
+    [data-testid="stApp"],
+    [data-testid="stAppViewContainer"],
+    [data-testid="stAppViewContainer"] > div,
+    [data-testid="stAppScrollToBottomContainer"] {
+        height: calc(100vh / 0.9) !important;
+    }
+
     /* Sube la barra de escribir (cambia 3rem para subirla más o menos) */
     [data-testid="stBottom"] > div {
         padding-bottom: 3rem !important;
