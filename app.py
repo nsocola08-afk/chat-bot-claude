@@ -356,19 +356,38 @@ st.markdown(
 # y luego se desvanece mientras aparece el chat. Todo dura 1 segundo.
 # Solo se muestra la primera vez (no en cada mensaje).
 @st.cache_data
-def _logo_splash_b64():
+def _logo_splash_partes():
+    """Separa el logo en dos imágenes: el círculo (Pacioli) y el texto "IA PACIOLI"."""
     import base64
     from PIL import Image
-    img = Image.open(LOGO)
-    img.thumbnail((700, 700))
-    buf = io.BytesIO()
-    img.save(buf, format="PNG", optimize=True)
-    return base64.b64encode(buf.getvalue()).decode()
+    img = Image.open(LOGO).convert("RGBA")
+    fondo = Image.new("RGBA", img.size, (255, 255, 255, 255))
+    fondo.alpha_composite(img)
+    gris = fondo.convert("L")
+    caja = gris.point(lambda v: 255 if v < 235 else 0).getbbox()   # recorta el margen blanco
+    if caja:
+        img, gris = img.crop(caja), gris.crop(caja)
+    # Busca la franja vacía entre el círculo y el texto
+    W, H = gris.size
+    px = gris.load()
+    vacia = [all(px[x, y] >= 235 for y in range(H)) for x in range(W)]
+    ini = next((x for x in range(W // 6, W) if vacia[x]), W // 3)
+    fin = next((x for x in range(ini, W) if not vacia[x]), ini)
+    corte = (ini + fin) // 2
+
+    def b64(parte):
+        parte.thumbnail((700, 700))
+        buf = io.BytesIO()
+        parte.save(buf, format="PNG", optimize=True)
+        return base64.b64encode(buf.getvalue()).decode()
+
+    return b64(img.crop((0, 0, ini, H))), b64(img.crop((ini, 0, W, H)))
 
 
 _splash = st.empty()
 if tiene_logo and not st.session_state.get("splash_mostrado"):
     st.session_state.splash_mostrado = True
+    _circulo, _texto = _logo_splash_partes()
     _splash.markdown(
         f"""
         <style>
@@ -381,24 +400,49 @@ if tiene_logo and not st.session_state.get("splash_mostrado"):
             align-items: center;
             justify-content: center;
             pointer-events: none;
-            animation: pacioliSplashOut 0.4s ease-out 0.6s forwards;   /* el logo se va y el chat aparece suavemente */
+            /* En WordPress el iframe sobresale 16 px arriba y 58 px abajo de la caja visible:
+               este padding sube el logo para que quede en el centro de lo que se ve */
+            padding-bottom: 46px;
+            box-sizing: border-box;
+            animation: pacioliSplashOut 0.35s ease-out 0.65s forwards;  /* el logo se va y el chat aparece suavemente */
         }}
-        .pacioli-splash img {{
-            width: min(340px, 60vw);         /* tamaño mediano del logo */
-            height: auto;
-            animation: pacioliLogoIn 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+        .pacioli-logo {{
+            display: flex;
+            align-items: center;
+            height: min(118px, 20vw);        /* tamaño mediano del logo */
         }}
-        @keyframes pacioliLogoIn {{
-            0%   {{ opacity: 0; transform: scale(0.88); clip-path: inset(0 100% 0 0); }}
-            60%  {{ opacity: 1; }}
-            100% {{ opacity: 1; transform: scale(1);    clip-path: inset(0 0 0 0); }}
+        .pacioli-logo img {{ height: 100%; width: auto; display: block; }}
+        /* 1) El círculo aparece */
+        .pacioli-circulo {{
+            position: relative;
+            z-index: 2;
+            animation: pacioliCirculoIn 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+        }}
+        /* 2) El texto sale desde el círculo y se desliza a la derecha */
+        .pacioli-texto-caja {{ height: 100%; overflow: hidden; }}
+        .pacioli-texto {{
+            animation: pacioliTextoIn 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) 0.25s both;
+        }}
+        @keyframes pacioliCirculoIn {{
+            from {{ opacity: 0; transform: scale(0.7); }}
+            to   {{ opacity: 1; transform: scale(1); }}
+        }}
+        @keyframes pacioliTextoIn {{
+            from {{ transform: translateX(-100%); opacity: 0; }}
+            40%  {{ opacity: 1; }}
+            to   {{ transform: translateX(0); opacity: 1; }}
         }}
         @keyframes pacioliSplashOut {{
             to {{ opacity: 0; visibility: hidden; }}
         }}
         </style>
         <div class="pacioli-splash">
-            <img src="data:image/png;base64,{_logo_splash_b64()}" alt="IA Pacioli">
+            <div class="pacioli-logo">
+                <img class="pacioli-circulo" src="data:image/png;base64,{_circulo}" alt="">
+                <div class="pacioli-texto-caja">
+                    <img class="pacioli-texto" src="data:image/png;base64,{_texto}" alt="IA Pacioli">
+                </div>
+            </div>
         </div>
         """,
         unsafe_allow_html=True,
