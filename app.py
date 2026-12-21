@@ -277,6 +277,33 @@ st.markdown(
         height: calc(100vh / 0.9) !important;
     }
 
+    /* Barra de desplazamiento del chat: delgada, roja y pegada al costado de la columna
+       del chat (no al borde de toda la página) */
+    [data-testid="stAppScrollToBottomContainer"] {
+        max-width: 50rem !important;     /* ancho de la columna del chat + su barra */
+        margin-left: auto !important;
+        margin-right: auto !important;
+        scrollbar-width: thin;                              /* Firefox */
+        scrollbar-color: #D7303B transparent;
+    }
+    [data-testid="stAppScrollToBottomContainer"]::-webkit-scrollbar {
+        width: 6px;
+    }
+    [data-testid="stAppScrollToBottomContainer"]::-webkit-scrollbar-button {
+        display: none;                   /* sin flechitas arriba/abajo */
+    }
+    [data-testid="stAppScrollToBottomContainer"]::-webkit-scrollbar-track {
+        background: transparent;
+    }
+    [data-testid="stAppScrollToBottomContainer"]::-webkit-scrollbar-thumb {
+        background: #D7303B;
+        border-radius: 999px;
+        opacity: 0.8;
+    }
+    [data-testid="stAppScrollToBottomContainer"]::-webkit-scrollbar-thumb:hover {
+        background: #B3202B;
+    }
+
     /* Sube la barra de escribir (cambia 3rem para subirla más o menos) */
     [data-testid="stBottom"] > div {
         padding-bottom: 3rem !important;
